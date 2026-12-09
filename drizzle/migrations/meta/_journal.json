@@ -8,6 +8,13 @@
       "when": 1796837988378,
       "tag": "0000_create_revision_content",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796838170025,
+      "tag": "0001_restrict_fiches_read",
+      "breakpoints": true
     }
   ]
 }
