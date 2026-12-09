@@ -28,3 +28,4 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- Admin = first signed-up account (user_roles trigger); fiche files live in private bucket 'fiches' served via signed URLs (public buckets blocked).

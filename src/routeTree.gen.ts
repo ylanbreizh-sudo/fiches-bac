@@ -10,33 +10,64 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ChapitreChapterIdRouteImport } from './routes/chapitre.$chapterId'
+import { Route as MatiereSubjectIdRouteImport } from './routes/matiere.$subjectId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChapitreChapterIdRoute = ChapitreChapterIdRouteImport.update({
+  id: '/chapitre/$chapterId',
+  path: '/chapitre/$chapterId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MatiereSubjectIdRoute = MatiereSubjectIdRouteImport.update({
+  id: '/matiere/$subjectId',
+  path: '/matiere/$subjectId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
+  '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
+  '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
+  '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/auth' | '/chapitre/$chapterId' | '/matiere/$subjectId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/auth' | '/chapitre/$chapterId' | '/matiere/$subjectId'
+  id:
+    '__root__' | '/' | '/auth' | '/chapitre/$chapterId' | '/matiere/$subjectId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  ChapitreChapterIdRoute: typeof ChapitreChapterIdRoute
+  MatiereSubjectIdRoute: typeof MatiereSubjectIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +79,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chapitre/$chapterId': {
+      id: '/chapitre/$chapterId'
+      path: '/chapitre/$chapterId'
+      fullPath: '/chapitre/$chapterId'
+      preLoaderRoute: typeof ChapitreChapterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/matiere/$subjectId': {
+      id: '/matiere/$subjectId'
+      path: '/matiere/$subjectId'
+      fullPath: '/matiere/$subjectId'
+      preLoaderRoute: typeof MatiereSubjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  ChapitreChapterIdRoute: ChapitreChapterIdRoute,
+  MatiereSubjectIdRoute: MatiereSubjectIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
