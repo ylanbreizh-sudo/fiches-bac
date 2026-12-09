@@ -16,13 +16,11 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="marker">{SITE_NAME}</span>
           </Link>
           <div className="flex items-center gap-3 text-sm">
-            {user ? (
+            {user && (
               <>
                 {isAdmin && <span className="rounded bg-accent px-2 py-0.5 text-accent-foreground">Mode édition</span>}
                 <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>Se déconnecter</Button>
               </>
-            ) : (
-              <Link to="/auth" className="text-muted-foreground hover:text-foreground">Connexion</Link>
             )}
           </div>
         </div>
