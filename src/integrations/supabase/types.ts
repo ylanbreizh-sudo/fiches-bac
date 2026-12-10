@@ -83,6 +83,34 @@ export type Database = {
           },
         ]
       }
+      site_feedback: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          kind: string
+          message: string
+          page_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          kind: string
+          message: string
+          page_path: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          page_path?: string
+        }
+        Relationships: []
+      }
       subject_sheets: {
         Row: {
           created_at: string
