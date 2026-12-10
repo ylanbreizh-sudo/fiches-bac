@@ -15,6 +15,13 @@
       "when": 1796838170025,
       "tag": "0001_restrict_fiches_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796888412136,
+      "tag": "0002_subject_sheets_and_chapter_order",
+      "breakpoints": true
     }
   ]
 }

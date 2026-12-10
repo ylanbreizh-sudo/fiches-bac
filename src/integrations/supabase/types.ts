@@ -83,6 +83,42 @@ export type Database = {
           },
         ]
       }
+      subject_sheets: {
+        Row: {
+          created_at: string
+          file_path: string
+          file_type: string | null
+          id: string
+          subject_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_path: string
+          file_type?: string | null
+          id?: string
+          subject_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          file_type?: string | null
+          id?: string
+          subject_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subject_sheets_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subjects: {
         Row: {
           created_at: string
@@ -135,6 +171,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      reorder_chapters: {
+        Args: { _chapter_ids: string[]; _subject_id: string }
+        Returns: undefined
       }
     }
     Enums: {

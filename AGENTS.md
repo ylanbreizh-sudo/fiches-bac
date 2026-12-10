@@ -29,3 +29,5 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 - Admin = first signed-up account (user_roles trigger); fiche files live in private bucket 'fiches' served via signed URLs (public buckets blocked).
+- Subject-level files use subject_sheets and the shared SheetList, preserving existing chapter file references and storage access rules.
+- Chapters sort by position, creation time and ID; reorder_chapters saves a complete subject-scoped order atomically under admin validation and RLS.
