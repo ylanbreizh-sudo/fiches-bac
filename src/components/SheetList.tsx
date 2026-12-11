@@ -1,7 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { FileText, RefreshCw, Trash2, Upload, ExternalLink } from "lucide-react";
+import { FileText, RefreshCw, Trash2, Upload, Download } from "lucide-react";
+import { PdfPages } from "@/components/PdfPages";
+import { downloadName } from "@/lib/file-download";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,9 +30,14 @@ export function SheetList({ parentId, kind, isAdmin }: { parentId: string; kind:
         : await supabase.from("sheets").select(columns).eq("chapter_id", parentId).order("created_at");
       if (error) throw error;
       return Promise.all(data.map(async (sheet) => {
-        const { data: url, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(sheet.file_path, 3600);
-        if (urlError) throw urlError;
-        return { ...sheet, url: url?.signedUrl ?? "" };
+        const bucket = supabase.storage.from(BUCKET);
+        const [view, file] = await Promise.all([
+          bucket.createSignedUrl(sheet.file_path, 3600),
+          bucket.createSignedUrl(sheet.file_path, 3600, { download: downloadName(sheet.title, sheet.file_path) }),
+        ]);
+        if (view.error) throw view.error;
+        if (file.error) throw file.error;
+        return { ...sheet, url: view.data.signedUrl, downloadUrl: file.data.signedUrl };
       }));
     },
     staleTime: 30 * 60 * 1000,
@@ -91,7 +98,7 @@ export function SheetList({ parentId, kind, isAdmin }: { parentId: string; kind:
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
               <FileText className="size-5 text-primary" />
               <h2 className="min-w-0 flex-1 break-words text-lg font-medium">{s.title}</h2>
-              <Button asChild size="sm" variant="ghost"><a href={s.url} target="_blank" rel="noreferrer"><ExternalLink /> Ouvrir</a></Button>
+              <Button asChild size="sm"><a href={s.downloadUrl}><Download /> Télécharger</a></Button>
               {isAdmin && (
                 <>
                   <Button size="sm" variant="ghost" onClick={() => renameSheet(s.id, s.title)}>Renommer</Button>
@@ -103,7 +110,7 @@ export function SheetList({ parentId, kind, isAdmin }: { parentId: string; kind:
             {s.file_type?.startsWith("image/") ? (
               <img src={s.url} alt={s.title} className="w-full" />
             ) : s.file_type === "application/pdf" ? (
-              <iframe src={s.url} title={s.title} className="h-[70vh] w-full" />
+              <PdfPages url={s.url} title={s.title} />
             ) : null}
           </article>
         ))}

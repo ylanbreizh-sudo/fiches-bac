@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CguRouteImport } from './routes/cgu'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ChapitreChapterIdRouteImport } from './routes/chapitre.$chapterId'
 import { Route as MatiereSubjectIdRouteImport } from './routes/matiere.$subjectId'
 
@@ -22,6 +25,21 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CguRoute = CguRouteImport.update({
+  id: '/cgu',
+  path: '/cgu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChapitreChapterIdRoute = ChapitreChapterIdRouteImport.update({
@@ -38,12 +56,18 @@ const MatiereSubjectIdRoute = MatiereSubjectIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cgu': typeof CguRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/messages': typeof MessagesRoute
   '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
   '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cgu': typeof CguRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/messages': typeof MessagesRoute
   '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
   '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
@@ -51,21 +75,48 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cgu': typeof CguRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/messages': typeof MessagesRoute
   '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
   '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/chapitre/$chapterId' | '/matiere/$subjectId'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/cgu'
+    | '/confidentialite'
+    | '/messages'
+    | '/chapitre/$chapterId'
+    | '/matiere/$subjectId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/chapitre/$chapterId' | '/matiere/$subjectId'
+  to:
+    | '/'
+    | '/auth'
+    | '/cgu'
+    | '/confidentialite'
+    | '/messages'
+    | '/chapitre/$chapterId'
+    | '/matiere/$subjectId'
   id:
-    '__root__' | '/' | '/auth' | '/chapitre/$chapterId' | '/matiere/$subjectId'
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/cgu'
+    | '/confidentialite'
+    | '/messages'
+    | '/chapitre/$chapterId'
+    | '/matiere/$subjectId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  CguRoute: typeof CguRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
+  MessagesRoute: typeof MessagesRoute
   ChapitreChapterIdRoute: typeof ChapitreChapterIdRoute
   MatiereSubjectIdRoute: typeof MatiereSubjectIdRoute
 }
@@ -84,6 +135,27 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cgu': {
+      id: '/cgu'
+      path: '/cgu'
+      fullPath: '/cgu'
+      preLoaderRoute: typeof CguRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chapitre/$chapterId': {
@@ -106,6 +178,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  CguRoute: CguRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
+  MessagesRoute: MessagesRoute,
   ChapitreChapterIdRoute: ChapitreChapterIdRoute,
   MatiereSubjectIdRoute: MatiereSubjectIdRoute,
 }
