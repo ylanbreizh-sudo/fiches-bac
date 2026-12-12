@@ -46,7 +46,7 @@ export function PdfPages({ url, title }: { url: string; title: string }) {
     void Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]).then(async ([pdfjs, worker]) => {
       if (cancelled) return;
       pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-      const loading = pdfjs.getDocument({ url, isEvalSupported: false, enableXfa: false });
+      const loading = pdfjs.getDocument({ url, enableXfa: false });
       task = loading;
       const pdf = await loading.promise;
       if (!cancelled) setDocument(pdf);
