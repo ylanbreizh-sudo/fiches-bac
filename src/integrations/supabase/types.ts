@@ -47,6 +47,76 @@ export type Database = {
           },
         ]
       }
+      course_practices: {
+        Row: {
+          content: Json | null
+          created_at: string
+          id: string
+          mode: string
+          sheet_id: string
+          sheet_kind: string
+          source_path: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: Json | null
+          created_at?: string
+          id?: string
+          mode: string
+          sheet_id: string
+          sheet_kind: string
+          source_path: string
+          status?: string
+        }
+        Update: {
+          content?: Json | null
+          created_at?: string
+          id?: string
+          mode?: string
+          sheet_id?: string
+          sheet_kind?: string
+          source_path?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      practice_attempts: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          id: string
+          practice_id: string
+          result: Json | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          created_at?: string
+          id: string
+          practice_id: string
+          result?: Json | null
+          status?: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          practice_id?: string
+          result?: Json | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_attempts_practice_id_fkey"
+            columns: ["practice_id"]
+            isOneToOne: false
+            referencedRelation: "course_practices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sheets: {
         Row: {
           chapter_id: string

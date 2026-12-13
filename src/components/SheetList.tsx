@@ -7,6 +7,8 @@ import { downloadName } from "@/lib/file-download";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Link } from "@tanstack/react-router";
+import { Brain } from "lucide-react";
 
 const BUCKET = "fiches";
 const pathFor = (folder: string, file: File) =>
@@ -99,6 +101,7 @@ export function SheetList({ parentId, kind, isAdmin }: { parentId: string; kind:
               <FileText className="size-5 text-primary" />
               <h2 className="min-w-0 flex-1 break-words text-lg font-medium">{s.title}</h2>
               <Button asChild size="sm"><a href={s.downloadUrl}><Download /> Télécharger</a></Button>
+              {(s.file_type === "application/pdf" || s.file_type?.startsWith("image/")) && <Button asChild size="sm" variant="outline"><Link to="/entrainement/$sheetId" params={{ sheetId: s.id }} search={{ kind, mode: "qcm" }}><Brain /> M’entraîner</Link></Button>}
               {isAdmin && (
                 <>
                   <Button size="sm" variant="ghost" onClick={() => renameSheet(s.id, s.title)}>Renommer</Button>

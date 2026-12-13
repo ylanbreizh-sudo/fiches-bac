@@ -15,6 +15,7 @@ import { Route as CguRouteImport } from './routes/cgu'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ChapitreChapterIdRouteImport } from './routes/chapitre.$chapterId'
+import { Route as EntrainementSheetIdRouteImport } from './routes/entrainement.$sheetId'
 import { Route as MatiereSubjectIdRouteImport } from './routes/matiere.$subjectId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const ChapitreChapterIdRoute = ChapitreChapterIdRouteImport.update({
   path: '/chapitre/$chapterId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntrainementSheetIdRoute = EntrainementSheetIdRouteImport.update({
+  id: '/entrainement/$sheetId',
+  path: '/entrainement/$sheetId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MatiereSubjectIdRoute = MatiereSubjectIdRouteImport.update({
   id: '/matiere/$subjectId',
   path: '/matiere/$subjectId',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/messages': typeof MessagesRoute
   '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
+  '/entrainement/$sheetId': typeof EntrainementSheetIdRoute
   '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/messages': typeof MessagesRoute
   '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
+  '/entrainement/$sheetId': typeof EntrainementSheetIdRoute
   '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/messages': typeof MessagesRoute
   '/chapitre/$chapterId': typeof ChapitreChapterIdRoute
+  '/entrainement/$sheetId': typeof EntrainementSheetIdRoute
   '/matiere/$subjectId': typeof MatiereSubjectIdRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/messages'
     | '/chapitre/$chapterId'
+    | '/entrainement/$sheetId'
     | '/matiere/$subjectId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/messages'
     | '/chapitre/$chapterId'
+    | '/entrainement/$sheetId'
     | '/matiere/$subjectId'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/messages'
     | '/chapitre/$chapterId'
+    | '/entrainement/$sheetId'
     | '/matiere/$subjectId'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   MessagesRoute: typeof MessagesRoute
   ChapitreChapterIdRoute: typeof ChapitreChapterIdRoute
+  EntrainementSheetIdRoute: typeof EntrainementSheetIdRoute
   MatiereSubjectIdRoute: typeof MatiereSubjectIdRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChapitreChapterIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entrainement/$sheetId': {
+      id: '/entrainement/$sheetId'
+      path: '/entrainement/$sheetId'
+      fullPath: '/entrainement/$sheetId'
+      preLoaderRoute: typeof EntrainementSheetIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/matiere/$subjectId': {
       id: '/matiere/$subjectId'
       path: '/matiere/$subjectId'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   MessagesRoute: MessagesRoute,
   ChapitreChapterIdRoute: ChapitreChapterIdRoute,
+  EntrainementSheetIdRoute: EntrainementSheetIdRoute,
   MatiereSubjectIdRoute: MatiereSubjectIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -31,3 +31,5 @@ use the editor.
 - Admin = first signed-up account (user_roles trigger); fiche files live in private bucket 'fiches' served via signed URLs (public buckets blocked).
 - Subject-level files use subject_sheets and the shared SheetList, preserving existing chapter file references and storage access rules.
 - Chapters sort by position, creation time and ID; reorder_chapters saves a complete subject-scoped order atomically under admin validation and RLS.
+- Course practice uses server-only AI calls and a unique sheet/version/mode record, so visitors reuse saved questions and concurrent requests cannot duplicate generation.
+- Practice solutions and anonymous attempts have service-role-only access; server functions verify a publicly readable current sheet and expose solutions only through the submitted attempt's correction.
