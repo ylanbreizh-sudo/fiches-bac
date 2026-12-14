@@ -3,7 +3,7 @@
 - [x] Sauvegarder et réutiliser les entraînements entre visiteurs.
 - [x] Corriger les réponses et présenter les acquis et les points à renforcer.
 - [x] Vérifier le QCM réel, sa sauvegarde et sa réutilisation par un second visiteur.
-- [ ] Vérifier le parcours réel d’exercice type (vérification en cours).
+- [x] Vérifier le parcours réel d’exercice type : trois questions, correction et bilan, réutilisation par un second visiteur et affichage mobile.
 - [x] Ajouter les CGU, la confidentialité et les réglages des cookies.
 - [x] Ajouter les formulaires de signalement/suggestion et leur consultation par les administrateurs.
 - [x] Afficher toutes les pages PDF sans lecteur intégré, avec téléchargement.
