@@ -33,7 +33,7 @@ function Messages() {
     await qc.invalidateQueries({ queryKey: ["site_feedback"] });
   }
   return <Shell><h1 className="mb-6 text-4xl font-semibold">Messages reçus</h1>
-    {!isAdmin ? <p className="text-muted-foreground">Cette page est réservée au propriétaire.</p> : isPending ? <p>Chargement…</p> : isError ? <p role="alert" className="text-destructive">Impossible de charger les messages.</p> : data.length === 0 ? <p className="text-muted-foreground">Aucun message.</p> :
+    {!isAdmin ? <p className="text-muted-foreground">Cette page est réservée aux administrateurs.</p> : isPending ? <p>Chargement…</p> : isError ? <p role="alert" className="text-destructive">Impossible de charger les messages.</p> : data.length === 0 ? <p className="text-muted-foreground">Aucun message.</p> :
     <ul className="space-y-4">{data.map((m) => <li key={m.id} className="rounded-lg border bg-card p-4 shadow-sm">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span className="rounded bg-accent px-2 py-0.5 text-accent-foreground">{m.kind === "problem" ? "Problème" : "Suggestion"}</span><span>{new Date(m.created_at).toLocaleString("fr-FR")}</span><Link to={m.page_path} className="underline">{m.page_path}</Link><Button className="ml-auto" size="icon" variant="ghost" aria-label="Supprimer le message" onClick={() => remove(m.id)}><Trash2 className="text-destructive" /></Button></div>
       <p className="whitespace-pre-wrap break-words">{m.message}</p>{m.email && <a href={`mailto:${m.email}`} className="mt-2 inline-block break-all text-sm underline">{m.email}</a>}

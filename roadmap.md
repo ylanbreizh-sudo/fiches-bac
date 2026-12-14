@@ -1,10 +1,12 @@
 # Travail demandé
-- [ ] Ajouter les entraînements IA liés à une fiche : QCM de 10 questions et exercice type.
-- [ ] Sauvegarder et réutiliser les entraînements entre visiteurs.
-- [ ] Corriger les réponses et présenter les acquis et les points à renforcer.
-- [ ] Vérifier le parcours réel d’entraînement et ses tests.
-- [ ] Ajouter les CGU, la confidentialité et les réglages des cookies.
-- [ ] Ajouter les formulaires de signalement/suggestion et leur consultation par le propriétaire.
-- [ ] Afficher toutes les pages PDF sans lecteur intégré, avec téléchargement.
-- [ ] Vérifier les parcours et les tests.
+- [x] Ajouter les entraînements IA liés à une fiche : QCM de 10 questions et exercice type.
+- [x] Sauvegarder et réutiliser les entraînements entre visiteurs.
+- [x] Corriger les réponses et présenter les acquis et les points à renforcer.
+- [x] Vérifier le QCM réel, sa sauvegarde et sa réutilisation par un second visiteur.
+- [ ] Vérifier le parcours réel d’exercice type (vérification en cours).
+- [x] Ajouter les CGU, la confidentialité et les réglages des cookies.
+- [x] Ajouter les formulaires de signalement/suggestion et leur consultation par les administrateurs.
+- [x] Afficher toutes les pages PDF sans lecteur intégré, avec téléchargement.
+- [x] Vérifier les PDF, les messages, les cookies, le mobile et les tests automatiques.
+- [x] Ajouter le compte ylanbreizh@gmail.com comme administrateur (confirmation de son adresse e-mail requise).
 - [ ] Compléter l’identité et le contact de l’éditeur (réponse attendue).

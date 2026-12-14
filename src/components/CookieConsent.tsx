@@ -8,7 +8,7 @@ const OPEN_EVENT = "open-cookie-settings";
 export const POLICY_PATH = "/confidentialite";
 
 export function CookieSettingsLink({ className }: { className?: string }) {
-  return <button type="button" className={className ?? "underline-offset-4 hover:underline"} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>Cookie settings</button>;
+  return <button type="button" className={className ?? "underline-offset-4 hover:underline"} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>Réglages des cookies</button>;
 }
 
 export function CookieConsent() {
@@ -59,19 +59,19 @@ export function CookieConsent() {
   const box = <div ref={panel} role="dialog" aria-modal={modal ? "true" : undefined} aria-labelledby="cookie-title" onKeyDown={keepFocus}
     className={`cookie-dialog w-full border bg-card p-5 text-card-foreground shadow-lg ${modal ? "max-w-lg rounded-lg" : "fixed inset-x-0 bottom-0 z-50 border-x-0 border-b-0"}`}>
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 id="cookie-title" className="text-xl font-semibold">{settings ? "Cookie settings" : "Mesure d’audience"}</h2>
-      {!settings && <p className="text-sm text-muted-foreground">We count visits without identifying you. If you accept, we also measure clicks. This helps us improve the site. <Link to="/confidentialite" className="underline">Politique de confidentialité</Link></p>}
+      <h2 id="cookie-title" className="text-xl font-semibold">{settings ? "Réglages des cookies" : "Mesure d’audience"}</h2>
+      {!settings && <p className="text-sm text-muted-foreground">Nous comptons les visites sans t’identifier. Si tu acceptes, nous mesurons aussi les clics afin d’améliorer le site. <Link to="/confidentialite" className="underline">Politique de confidentialité</Link></p>}
       {settings && <div className="space-y-4 text-sm">
         {gpc && <p className="rounded bg-muted p-3">Le signal de confidentialité de ton navigateur s’applique : la mesure des clics reste désactivée.</p>}
-        <div className="flex items-center justify-between gap-4 rounded border p-3"><div><p className="font-medium">Necessary</p><p className="text-muted-foreground">Toujours actif, nécessaire au fonctionnement du site.</p></div><span className="text-muted-foreground">Toujours actif</span></div>
-        <label className="flex items-center justify-between gap-4 rounded border p-3"><span><span className="block font-medium">Analytics, provided by Lovable</span><span className="block text-muted-foreground">We count visits without identifying you. Si tu acceptes, nous mesurons aussi les clics.</span></span><Switch checked={!gpc && analytics} disabled={gpc} onCheckedChange={setAnalytics} aria-label="Analytics, provided by Lovable" /></label>
+        <div className="flex items-center justify-between gap-4 rounded border p-3"><div><p className="font-medium">Nécessaires</p><p className="text-muted-foreground">Toujours actifs, nécessaires au fonctionnement du site.</p></div><span className="text-muted-foreground">Toujours actifs</span></div>
+        <label className="flex items-center justify-between gap-4 rounded border p-3"><span><span className="block font-medium">Mesure d’audience par Lovable</span><span className="block text-muted-foreground">Les visites sont comptées sans t’identifier. Si tu acceptes, les clics sont aussi mesurés.</span></span><Switch checked={!gpc && analytics} disabled={gpc} onCheckedChange={setAnalytics} aria-label="Mesure d’audience par Lovable" /></label>
         <Link to="/confidentialite" className="inline-block underline">Politique de confidentialité</Link>
       </div>}
       <div className="flex flex-wrap gap-2">
-        <Button className="flex-1" onClick={() => finish("denied")}>Reject all</Button>
-        <Button className="flex-1" onClick={() => finish("granted")}>Accept all</Button>
+        <Button className="flex-1" onClick={() => finish("denied")}>Tout refuser</Button>
+        <Button className="flex-1" onClick={() => finish("granted")}>Tout accepter</Button>
         {settings ? <Button variant="ghost" onClick={() => finish(!gpc && analytics ? "granted" : "denied")}>Enregistrer</Button>
-          : <Button variant="ghost" onClick={openSettings}>Cookie settings</Button>}
+          : <Button variant="ghost" onClick={openSettings}>Réglages des cookies</Button>}
       </div>
     </div>
   </div>;
