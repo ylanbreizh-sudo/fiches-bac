@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { setClassPasswordsFn } from "@/lib/class.functions";
 import { CLASS_META_QUERY_KEY, useClassMeta } from "@/lib/use-class-meta";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -94,9 +94,8 @@ export function ClassSettingsDialog() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="upload-pw">Nouveau mot de passe pour déposer des fiches (min. 2 caractères)</Label>
-            <Input
+            <PasswordInput
               id="upload-pw"
-              type="password"
               placeholder={meta.hasUploadPassword ? "Laisser vide pour ne pas changer" : "Ex : 1B"}
               value={uploadPassword}
               onChange={(e) => setUploadPassword(e.target.value)}
@@ -104,9 +103,8 @@ export function ClassSettingsDialog() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="download-pw">Nouveau mot de passe pour télécharger les fiches (min. 2 caractères)</Label>
-            <Input
+            <PasswordInput
               id="download-pw"
-              type="password"
               placeholder={meta.hasDownloadPassword ? "Laisser vide pour ne pas changer" : "Ex : 1B"}
               value={downloadPassword}
               onChange={(e) => setDownloadPassword(e.target.value)}

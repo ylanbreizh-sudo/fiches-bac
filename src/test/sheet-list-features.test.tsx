@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { SheetList } from "@/components/SheetList";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PasswordInput } from "@/components/PasswordInput";
 
 const mocks = vi.hoisted(() => ({
   createSignedUrl: vi.fn().mockResolvedValue({ data: { signedUrl: "https://example.test/audio.mp3" }, error: null }),
@@ -110,5 +111,18 @@ describe("SheetList lazy load, MP3 player, 1B password gate, and ThemeToggle", (
     fireEvent.click(toggle);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(screen.getByRole("button", { name: /Passer en fond blanc/i })).toBeInTheDocument();
+  });
+
+  it("toggles password visibility with the eye button", () => {
+    render(<PasswordInput placeholder="Mot de passe de la 1B" />);
+    const input = screen.getByPlaceholderText("Mot de passe de la 1B");
+    expect(input).toHaveAttribute("type", "password");
+
+    const eyeBtn = screen.getByRole("button", { name: /Afficher le mot de passe/i });
+    fireEvent.click(eyeBtn);
+    expect(input).toHaveAttribute("type", "text");
+
+    fireEvent.click(screen.getByRole("button", { name: /Masquer le mot de passe/i }));
+    expect(input).toHaveAttribute("type", "password");
   });
 });

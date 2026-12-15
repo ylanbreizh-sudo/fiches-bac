@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Shell, SITE_NAME } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -45,7 +46,7 @@ function AuthPage() {
       <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-lg border bg-card p-6 shadow-sm">
         <h1 className="text-2xl font-semibold">{mode === "in" ? "Connexion" : "Créer le compte"}</h1>
         <Input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input type="password" placeholder="Mot de passe" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput placeholder="Mot de passe" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
         <Button type="submit" className="w-full">{mode === "in" ? "Se connecter" : "Créer"}</Button>
         <button type="button" className="w-full text-sm text-muted-foreground hover:text-foreground" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "Pas encore de compte ? Créer" : "Déjà un compte ? Se connecter"}

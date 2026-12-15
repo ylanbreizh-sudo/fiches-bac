@@ -5,7 +5,7 @@ import { verifyClassPasswordFn } from "@/lib/class.functions";
 import { setClassToken } from "@/lib/class-access";
 import type { PasswordScope } from "@/lib/class-schema";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/PasswordInput";
 import {
   Dialog,
   DialogContent,
@@ -76,8 +76,7 @@ export function ClassPasswordDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            type="password"
+          <PasswordInput
             placeholder="Mot de passe de la 1B"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
