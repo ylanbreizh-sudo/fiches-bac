@@ -1,9 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell, SITE_NAME } from "@/components/Shell";
 import { SheetList } from "@/components/SheetList";
+import { GroupBar } from "@/components/GroupBar";
+import { ProgressBadge } from "@/components/ProgressBadge";
 import { useAuth } from "@/lib/auth";
+import { useClassMeta } from "@/lib/use-class-meta";
+import { chapterProgressKey } from "@/lib/progress";
 
 export const Route = createFileRoute("/chapitre/$chapterId")({
   head: () => ({
@@ -22,20 +28,72 @@ export const Route = createFileRoute("/chapitre/$chapterId")({
 function ChapterPage() {
   const { chapterId } = Route.useParams();
   const { isAdmin } = useAuth();
+  const { meta } = useClassMeta();
+  const [selectedGroup, setSelectedGroup] = useState("all");
+
   const { data } = useQuery({
     queryKey: ["chapter", chapterId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("chapters")
-        .select("id,name,subject_id,subjects(name)").eq("id", chapterId).single();
+      const { data, error } = await supabase
+        .from("chapters")
+        .select("id,name,subject_id,subjects(name)")
+        .eq("id", chapterId)
+        .single();
       if (error) throw error;
       return data;
     },
   });
+
+  const subjectId = data?.subject_id;
+  const groups = subjectId ? (meta.groupsBySubject[subjectId] ?? []) : [];
+  const chapterGroupId = meta.chapterGroups[chapterId] ?? "";
+  const chapterGroupName = chapterGroupId ? groups.find((g) => g.id === chapterGroupId)?.name : undefined;
+
+  const defaultUploadGroup =
+    selectedGroup !== "all" && selectedGroup !== "none" ? selectedGroup : chapterGroupId;
+
   return (
     <Shell>
-      {data && <Link to="/matiere/$subjectId" params={{ subjectId: data.subject_id }} className="text-sm text-muted-foreground hover:text-foreground">← {data.subjects?.name}</Link>}
-      <h1 className="mb-8 mt-2 break-words text-4xl font-semibold">{data?.name ?? "…"}</h1>
-      <SheetList parentId={chapterId} kind="chapter" isAdmin={isAdmin} />
+      {data && (
+        <Link
+          to="/matiere/$subjectId"
+          params={{ subjectId: data.subject_id }}
+          className="text-sm text-muted-foreground hover:text-foreground"
+        >
+          ← {data.subjects?.name}
+        </Link>
+      )}
+      <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="break-words text-4xl font-semibold">{data?.name ?? "…"}</h1>
+          {chapterGroupName && (
+            <span className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+              <Users className="size-3.5" />
+              {chapterGroupName}
+            </span>
+          )}
+        </div>
+        <ProgressBadge itemKey={chapterProgressKey(chapterId)} />
+      </div>
+
+      {subjectId && (
+        <GroupBar
+          subjectId={subjectId}
+          groups={groups}
+          selectedGroup={selectedGroup}
+          onSelectGroup={setSelectedGroup}
+          isAdmin={isAdmin}
+        />
+      )}
+
+      <SheetList
+        parentId={chapterId}
+        subjectId={subjectId}
+        kind="chapter"
+        isAdmin={isAdmin}
+        groupFilter={selectedGroup}
+        defaultGroupId={defaultUploadGroup}
+      />
     </Shell>
   );
 }
