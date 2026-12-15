@@ -12,8 +12,13 @@ import {
 
 const CONFIG_BUCKET = "fiches";
 const CONFIG_PATH = "_system/class-config-v1.json";
-const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+export const DOWNLOAD_TOKEN_TTL_MS = 5 * 60 * 1000;
+export const UPLOAD_TOKEN_TTL_MS = 30 * 60 * 1000;
 const UPLOAD_PROOF_TTL_MS = 10 * 60 * 1000;
+
+export function tokenTtlForScope(scope: PasswordScope): number {
+  return scope === "download" ? DOWNLOAD_TOKEN_TTL_MS : UPLOAD_TOKEN_TTL_MS;
+}
 
 export function emptyClassConfig(): ClassConfig {
   return {
@@ -115,7 +120,7 @@ export function issueScopeToken(config: ClassConfig, scope: PasswordScope): stri
   return signPayload({
     scope,
     v: scopeFingerprint(config, scope),
-    exp: Date.now() + TOKEN_TTL_MS,
+    exp: Date.now() + tokenTtlForScope(scope),
   });
 }
 

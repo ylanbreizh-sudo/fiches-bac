@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  DOWNLOAD_TOKEN_TTL_MS,
   emptyClassConfig,
   hashPassword,
   issueScopeToken,
   issueUploadProof,
+  tokenTtlForScope,
   verifyClassPassword,
   verifyPasswordHash,
   verifyScopeToken,
@@ -48,6 +50,17 @@ describe("Class 1B password security", () => {
     config.uploadPasswordHash = hashPassword("pass-up-2");
     expect(verifyScopeToken(config, "upload", uploadToken)).toBe(false);
     expect(verifyScopeToken(config, "download", downloadToken)).toBe(true);
+  });
+
+  it("supports short 2-character passwords and 5-minute download access window", () => {
+    const config = emptyClassConfig();
+    config.uploadPasswordHash = hashPassword("1B");
+    config.downloadPasswordHash = hashPassword("42");
+
+    expect(verifyClassPassword(config, "upload", "1B")).toBe(true);
+    expect(verifyClassPassword(config, "download", "42")).toBe(true);
+    expect(DOWNLOAD_TOKEN_TTL_MS).toBe(5 * 60 * 1000);
+    expect(tokenTtlForScope("download")).toBe(5 * 60 * 1000);
   });
 
   it("rejects tampered upload proofs", () => {

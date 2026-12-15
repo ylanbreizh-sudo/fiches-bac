@@ -28,6 +28,7 @@ export const verifyClassPasswordFn = createServerFn({ method: "POST" })
       isPasswordConfigured,
       issueScopeToken,
       loadClassConfig,
+      tokenTtlForScope,
       verifyClassPassword,
     } = await import("@/lib/class-config.server");
     const config = await loadClassConfig();
@@ -41,7 +42,7 @@ export const verifyClassPasswordFn = createServerFn({ method: "POST" })
     if (!verifyClassPassword(config, data.scope, data.password)) {
       throw new Error("Mot de passe incorrect.");
     }
-    return { token: issueScopeToken(config, data.scope) };
+    return { token: issueScopeToken(config, data.scope), expiresInMs: tokenTtlForScope(data.scope) };
   });
 
 export const setClassPasswordsFn = createServerFn({ method: "POST" })
@@ -69,11 +70,11 @@ export const setClassPasswordsFn = createServerFn({ method: "POST" })
       throw new Error("Renseigne au moins un mot de passe à modifier.");
     }
     if (uploadNext) {
-      if (uploadNext.length < 3) throw new Error("Le mot de passe de dépôt doit contenir au moins 3 caractères.");
+      if (uploadNext.length < 2) throw new Error("Le mot de passe de dépôt doit contenir au moins 2 caractères.");
       config.uploadPasswordHash = hashPassword(uploadNext);
     }
     if (downloadNext) {
-      if (downloadNext.length < 3) throw new Error("Le mot de passe de téléchargement doit contenir au moins 3 caractères.");
+      if (downloadNext.length < 2) throw new Error("Le mot de passe de téléchargement doit contenir au moins 2 caractères.");
       config.downloadPasswordHash = hashPassword(downloadNext);
     }
     await saveClassConfig(config);

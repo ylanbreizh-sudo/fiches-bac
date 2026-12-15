@@ -93,21 +93,21 @@ export function ClassSettingsDialog() {
         </div>
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="upload-pw">Nouveau mot de passe pour déposer des fiches</Label>
+            <Label htmlFor="upload-pw">Nouveau mot de passe pour déposer des fiches (min. 2 caractères)</Label>
             <Input
               id="upload-pw"
               type="password"
-              placeholder={meta.hasUploadPassword ? "Laisser vide pour ne pas changer" : "Ex : depot-1B-..."}
+              placeholder={meta.hasUploadPassword ? "Laisser vide pour ne pas changer" : "Ex : 1B"}
               value={uploadPassword}
               onChange={(e) => setUploadPassword(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="download-pw">Nouveau mot de passe pour télécharger les fiches</Label>
+            <Label htmlFor="download-pw">Nouveau mot de passe pour télécharger les fiches (min. 2 caractères)</Label>
             <Input
               id="download-pw"
               type="password"
-              placeholder={meta.hasDownloadPassword ? "Laisser vide pour ne pas changer" : "Ex : fiches-1B-..."}
+              placeholder={meta.hasDownloadPassword ? "Laisser vide pour ne pas changer" : "Ex : 1B"}
               value={downloadPassword}
               onChange={(e) => setDownloadPassword(e.target.value)}
             />

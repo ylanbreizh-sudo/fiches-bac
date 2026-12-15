@@ -40,7 +40,7 @@ export function ClassPasswordDialog({
       const result = await verifyClassPasswordFn({
         data: { scope, password: password.trim() },
       });
-      setClassToken(scope, result.token);
+      setClassToken(scope, result.token, result.expiresInMs);
       setPassword("");
       onOpenChange(false);
       toast.success(isUpload ? "Accès dépôt 1B débloqué" : "Téléchargement 1B débloqué");
