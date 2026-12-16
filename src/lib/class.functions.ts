@@ -122,16 +122,11 @@ export const prepareClassUploadFn = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
-    const {
-      isRequestAdmin,
-      issueUploadProof,
-      loadClassConfig,
-      verifyScopeToken,
-    } = await import("@/lib/class-config.server");
+    const { issueUploadProof, loadClassConfig } = await import("@/lib/class-config.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [admin, config] = await Promise.all([isRequestAdmin(), loadClassConfig()]);
-    if (!admin && !verifyScopeToken(config, "upload", data.uploadToken)) {
-      throw new Error("MOT_DE_PASSE_REQUIS");
+    const config = await loadClassConfig();
+    if (config.pendingSuggestions.length >= 50) {
+      throw new Error("Trop de suggestions sont déjà en attente de validation. Réessaie plus tard.");
     }
     if (!isAllowedUploadFile(data.fileName, data.fileType)) {
       throw new Error("Format non autorisé. Formats acceptés : PDF, images, MP3, Word et PowerPoint.");
@@ -183,17 +178,16 @@ export const finalizeClassUploadFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const {
-      isRequestAdmin,
       loadClassConfig,
       saveClassConfig,
       toPublicClassMeta,
-      verifyScopeToken,
       verifyUploadProof,
     } = await import("@/lib/class-config.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [admin, config] = await Promise.all([isRequestAdmin(), loadClassConfig()]);
-    if (!admin && !verifyScopeToken(config, "upload", data.uploadToken)) {
-      throw new Error("MOT_DE_PASSE_REQUIS");
+    const config = await loadClassConfig();
+    if (config.pendingSuggestions.length >= 50) {
+      await supabaseAdmin.storage.from(BUCKET).remove([data.path]);
+      throw new Error("Trop de suggestions sont déjà en attente de validation. Réessaie plus tard.");
     }
     if (
       !verifyUploadProof(data.uploadProof, {

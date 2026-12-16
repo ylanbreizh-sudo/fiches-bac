@@ -81,7 +81,7 @@ describe("SheetList lazy load, MP3 player, free download, upload password gate, 
 
     expect(mocks.createSignedUrl).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Audio : Cours Suites Audio")).not.toBeInTheDocument();
-    expect(screen.getByText("Groupe Maths 1")).toBeInTheDocument();
+    expect(screen.getAllByText("Groupe Maths 1").length).toBeGreaterThanOrEqual(1);
 
     const loadBtn = screen.getByRole("button", { name: /Charger l’audio/i });
     fireEvent.click(loadBtn);
@@ -92,9 +92,10 @@ describe("SheetList lazy load, MP3 player, free download, upload password gate, 
     expect(screen.getByRole("button", { name: "×2" })).toBeInTheDocument();
   });
 
-  it("downloads directly without password and replaces direct upload with Suggérer une fiche for non-admins", async () => {
+  it("downloads and suggests sheets directly without password while requiring first name", async () => {
     render(<SheetList kind="chapter" parentId="chap-1" subjectId="sub-1" isAdmin={false} />);
 
+    expect(screen.getByPlaceholderText("Ton prénom *")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Suggérer une fiche/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Uploader une fiche/i })).not.toBeInTheDocument();
 
@@ -104,7 +105,7 @@ describe("SheetList lazy load, MP3 player, free download, upload password gate, 
         download: "Cours Suites Audio.mp3",
       }),
     );
-    expect(screen.queryByText(/Mot de passe de téléchargement/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Mot de passe/i)).not.toBeInTheDocument();
   });
 
   it("applies system dark/light theme cleanly", () => {

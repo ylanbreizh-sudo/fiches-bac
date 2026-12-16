@@ -9,7 +9,6 @@ import {
   FileText,
   Headphones,
   Image as ImageIcon,
-  Lock,
   RefreshCw,
   Send,
   Trash2,
@@ -20,14 +19,12 @@ import {
 import { Link } from "@tanstack/react-router";
 import { PdfPages } from "@/components/PdfPages";
 import { AudioPlayer } from "@/components/AudioPlayer";
-import { ClassPasswordDialog } from "@/components/ClassPasswordDialog";
 import { ProgressBadge } from "@/components/ProgressBadge";
 import { downloadName } from "@/lib/file-download";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sheetProgressKey } from "@/lib/progress";
-import { useClassAccess } from "@/lib/class-access";
 import { CLASS_META_QUERY_KEY, useClassMeta } from "@/lib/use-class-meta";
 import {
   assignSheetGroupFn,
@@ -76,7 +73,6 @@ export function SheetList({
   const resolvedSubjectId = subjectId ?? (kind === "subject" ? parentId : undefined);
 
   const { meta } = useClassMeta();
-  const { uploadToken, hasUploadAccess, clearToken } = useClassAccess();
 
   const [title, setTitle] = useState("");
   const [authorNote, setAuthorNote] = useState("");
@@ -86,7 +82,6 @@ export function SheetList({
   const [loadingPreviewId, setLoadingPreviewId] = useState<string | null>(null);
   const [loadedUrls, setLoadedUrls] = useState<Record<string, string>>({});
   const [replacing, setReplacing] = useState<{ id: string; file_path: string } | null>(null);
-  const [askUploadPassword, setAskUploadPassword] = useState(false);
 
   const addInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
@@ -240,7 +235,6 @@ export function SheetList({
           parentId,
           fileName: file.name,
           fileType: contentType,
-          uploadToken: uploadToken ?? undefined,
         },
       });
       const up = await supabase.storage
@@ -260,7 +254,6 @@ export function SheetList({
           groupId: uploadGroupId || null,
           authorNote: cleanAuthor,
           uploadProof: prepared.uploadProof,
-          uploadToken: uploadToken ?? undefined,
         },
       });
       qc.setQueryData(CLASS_META_QUERY_KEY, result.meta);
@@ -270,12 +263,7 @@ export function SheetList({
       refresh();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Envoi impossible";
-      if (message.includes("MOT_DE_PASSE_REQUIS")) {
-        clearToken("upload");
-        setAskUploadPassword(true);
-      } else {
-        toast.error(message);
-      }
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -578,23 +566,13 @@ export function SheetList({
               Formats acceptés : PDF, images (PNG/JPG), audio MP3, Word et PowerPoint.
             </p>
           </div>
-        ) : hasUploadAccess ? (
+        ) : (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground dark:text-zinc-300">
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground dark:text-white">
                 <Send className="size-3.5 text-primary" />
                 Suggérer une fiche (validée par l’admin avant publication)
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  clearToken("upload");
-                  toast.info("Accès 1B verrouillé");
-                }}
-                className="underline-offset-2 hover:text-foreground hover:underline"
-              >
-                Verrouiller
-              </button>
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -661,24 +639,6 @@ export function SheetList({
               Formats acceptés : PDF, images (PNG/JPG), audio MP3, Word et PowerPoint. Ta fiche sera publiée après validation.
             </p>
           </div>
-        ) : (
-          <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm font-medium text-foreground dark:text-white">Suggérer une fiche (Classe 1B)</p>
-              <p className="text-xs text-muted-foreground dark:text-zinc-300">
-                Propose un PDF, une image ou un audio MP3 : l’administrateur le validera avant mise en ligne.
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setAskUploadPassword(true)}
-              className="w-full sm:w-auto"
-            >
-              <Lock /> Suggérer une fiche
-            </Button>
-          </div>
         )}
       </div>
 
@@ -692,13 +652,6 @@ export function SheetList({
           if (f) void replaceSheet(f);
           e.target.value = "";
         }}
-      />
-
-      <ClassPasswordDialog
-        open={askUploadPassword}
-        scope="upload"
-        onOpenChange={setAskUploadPassword}
-        onUnlocked={() => {}}
       />
     </>
   );
