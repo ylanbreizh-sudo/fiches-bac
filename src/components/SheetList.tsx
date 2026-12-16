@@ -90,6 +90,7 @@ export function SheetList({
 
   const addInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
+  const authorInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setUploadGroupId(defaultGroupId);
@@ -226,6 +227,13 @@ export function SheetList({
         return;
       }
 
+      const cleanAuthor = authorNote.trim();
+      if (cleanAuthor.length < 2) {
+        toast.error("Indique ton prénom avant d’envoyer ta suggestion.");
+        authorInput.current?.focus();
+        return;
+      }
+
       const prepared = await prepareClassUploadFn({
         data: {
           kind,
@@ -250,7 +258,7 @@ export function SheetList({
           path: prepared.path,
           contentType: prepared.contentType,
           groupId: uploadGroupId || null,
-          authorNote: authorNote.trim() || undefined,
+          authorNote: cleanAuthor,
           uploadProof: prepared.uploadProof,
           uploadToken: uploadToken ?? undefined,
         },
@@ -591,15 +599,19 @@ export function SheetList({
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Input
+                ref={authorInput}
+                placeholder="Ton prénom *"
+                aria-label="Ton prénom"
+                required
+                minLength={2}
+                maxLength={160}
+                value={authorNote}
+                onChange={(e) => setAuthorNote(e.target.value)}
+              />
+              <Input
                 placeholder="Titre de la fiche (optionnel)"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-              />
-              <Input
-                placeholder="Ton prénom ou remarque (optionnel)"
-                value={authorNote}
-                maxLength={160}
-                onChange={(e) => setAuthorNote(e.target.value)}
               />
             </div>
 
@@ -619,7 +631,18 @@ export function SheetList({
                   ))}
                 </select>
               )}
-              <Button disabled={busy} onClick={() => addInput.current?.click()} className="w-full sm:w-auto">
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  if (authorNote.trim().length < 2) {
+                    toast.error("Indique d’abord ton prénom (au moins 2 lettres).");
+                    authorInput.current?.focus();
+                    return;
+                  }
+                  addInput.current?.click();
+                }}
+                className="w-full sm:w-auto"
+              >
                 <Send /> {busy ? "Envoi de la suggestion…" : "Suggérer une fiche"}
               </Button>
               <input

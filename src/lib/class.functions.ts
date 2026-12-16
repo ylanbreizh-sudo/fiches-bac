@@ -176,7 +176,7 @@ export const finalizeClassUploadFn = createServerFn({ method: "POST" })
       path: z.string().min(1),
       contentType: z.string().min(1).max(120),
       groupId: z.string().nullable().optional(),
-      authorNote: z.string().max(160).optional(),
+      authorNote: z.string().trim().min(2, "Indique ton prénom (au moins 2 caractères).").max(160),
       uploadProof: z.string().min(1),
       uploadToken: z.string().optional(),
     }).parse(input),

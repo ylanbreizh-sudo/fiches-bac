@@ -177,7 +177,7 @@ function Messages() {
                           </p>
                           {item.authorNote && (
                             <p className="text-sm text-foreground/90 dark:text-zinc-100">
-                              Note : « {item.authorNote} »
+                              Proposé par : <strong>{item.authorNote}</strong>
                             </p>
                           )}
                         </div>
