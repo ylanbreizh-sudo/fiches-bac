@@ -90,12 +90,7 @@ export const getProtectedDownloadUrlFn = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
-    const { isRequestAdmin, loadClassConfig, verifyScopeToken } = await import("@/lib/class-config.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [admin, config] = await Promise.all([isRequestAdmin(), loadClassConfig()]);
-    if (!admin && !verifyScopeToken(config, "download", data.downloadToken)) {
-      throw new Error("MOT_DE_PASSE_REQUIS");
-    }
     const table = data.kind === "subject" ? "subject_sheets" : "sheets";
     const { data: sheet, error } = await supabaseAdmin
       .from(table)

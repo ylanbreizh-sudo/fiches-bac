@@ -12,19 +12,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const { user, isAdmin } = useAuth();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b bg-card/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <Link to="/" className="font-display text-2xl font-semibold">
+      <header className="border-b bg-card/85 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4 lg:px-8">
+          <Link to="/" className="font-display text-xl font-semibold sm:text-2xl">
             <span className="marker">{SITE_NAME}</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-1.5 text-sm sm:gap-2">
             {user && (
               <>
                 {isAdmin && (
                   <>
-                    <span className="rounded bg-accent px-2 py-0.5 text-accent-foreground">Mode édition</span>
+                    <span className="rounded bg-accent px-2 py-0.5 text-xs text-accent-foreground sm:text-sm">Mode édition</span>
                     <ClassSettingsDialog />
-                    <Link to="/messages" className="px-1 hover:underline">Messages</Link>
+                    <Link to="/messages" className="px-1.5 py-1 hover:underline">Messages</Link>
                   </>
                 )}
                 <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>Se déconnecter</Button>
@@ -33,7 +33,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">{children}</main>
       <SiteFooter />
     </div>
   );

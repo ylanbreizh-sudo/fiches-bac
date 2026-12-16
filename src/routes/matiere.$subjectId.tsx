@@ -11,7 +11,8 @@ import { SheetList } from "@/components/SheetList";
 import { moveChapter, sortChapters } from "@/lib/chapter-order";
 import { CLASS_META_QUERY_KEY, useClassMeta } from "@/lib/use-class-meta";
 import { assignChapterGroupFn } from "@/lib/class.functions";
-import { chapterProgressKey, summarizeProgress, useStudyProgress } from "@/lib/progress";
+import { chapterProgressKey, subjectProgressKey, summarizeProgress, useStudyProgress } from "@/lib/progress";
+import { ProgressBadge } from "@/components/ProgressBadge";
 
 export const Route = createFileRoute("/matiere/$subjectId")({
   head: () => ({
@@ -132,8 +133,11 @@ function SubjectPage() {
       <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
         ← Matières
       </Link>
-      <div className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-4xl font-semibold">{data?.name ?? "…"}</h1>
+      <div className="mb-5 mt-2 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="break-words text-2xl font-semibold sm:text-4xl">{data?.name ?? "…"}</h1>
+          <ProgressBadge itemKey={subjectProgressKey(subjectId)} />
+        </div>
         {progressSummary.total > 0 && progressSummary.tracked > 0 && (
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span>
@@ -157,7 +161,7 @@ function SubjectPage() {
         isAdmin={isAdmin}
       />
 
-      <h2 className="mb-4 text-2xl font-semibold">Chapitres</h2>
+      <h2 className="mb-3 text-xl font-semibold sm:mb-4 sm:text-2xl">Chapitres</h2>
       <ItemList
         onMove={selectedGroup === "all" ? reorder : undefined}
         moving={moving}
@@ -218,8 +222,8 @@ function SubjectPage() {
         onRename={(id, name) => run(supabase.from("chapters").update({ name }).eq("id", id))}
         onDelete={(id) => run(supabase.from("chapters").delete().eq("id", id))}
       />
-      <section className="mt-10 border-t pt-8">
-        <h2 className="mb-4 text-2xl font-semibold">Fiches de la matière</h2>
+      <section className="mt-8 border-t pt-6 sm:mt-10 sm:pt-8">
+        <h2 className="mb-3 text-xl font-semibold sm:mb-4 sm:text-2xl">Fiches de la matière</h2>
         <SheetList
           parentId={subjectId}
           subjectId={subjectId}

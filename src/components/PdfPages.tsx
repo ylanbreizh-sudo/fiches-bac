@@ -30,7 +30,7 @@ function PdfPage({ document, number, title }: { document: PDFDocumentProxy; numb
     }).catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; task?.cancel(); };
   }, [document, number, visible]);
-  return <div ref={holder} className="pdf-page border-t bg-card">
+  return <div ref={holder} className="pdf-page border-t bg-card dark:bg-zinc-950">
     {error ? <p role="alert" className="p-4 text-destructive">Cette page n’a pas pu être affichée.</p>
       : <canvas ref={canvas} role="img" aria-label={`${title}, page ${number}`} className="block h-auto w-full" />}
   </div>;

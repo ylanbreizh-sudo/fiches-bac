@@ -63,9 +63,9 @@ function ChapterPage() {
           ← {data.subjects?.name}
         </Link>
       )}
-      <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 mt-2 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="break-words text-4xl font-semibold">{data?.name ?? "…"}</h1>
+          <h1 className="break-words text-2xl font-semibold sm:text-4xl">{data?.name ?? "…"}</h1>
           {chapterGroupName && (
             <span className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
               <Users className="size-3.5" />

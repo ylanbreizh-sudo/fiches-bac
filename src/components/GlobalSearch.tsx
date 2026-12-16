@@ -158,14 +158,14 @@ export function GlobalSearch() {
         <Input
           type="search"
           aria-label="Rechercher une matière, un chapitre ou une fiche"
-          placeholder="Rechercher une matière, un chapitre, une fiche ou un groupe…"
+          placeholder="Rechercher une matière, un chapitre, une fiche…"
           value={query}
           onFocus={() => setActivated(true)}
           onChange={(e) => {
             setActivated(true);
             setQuery(e.target.value);
           }}
-          className="h-11 bg-card pl-9 pr-9 shadow-xs"
+          className="h-11 bg-card pl-9 pr-9 shadow-xs dark:bg-zinc-950 dark:text-white"
         />
         {query && (
           <button
@@ -180,7 +180,7 @@ export function GlobalSearch() {
       </div>
 
       {normalizedQuery.length > 0 && (
-        <div className="mt-2 overflow-hidden rounded-lg border bg-card shadow-sm">
+        <div className="mt-2 overflow-hidden rounded-lg border bg-card shadow-sm dark:bg-zinc-950 dark:text-white">
           {isFetching && !data ? (
             <p className="p-4 text-sm text-muted-foreground">Recherche en cours…</p>
           ) : results.length === 0 ? (

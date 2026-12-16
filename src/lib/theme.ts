@@ -3,65 +3,41 @@ import { useEffect, useState } from "react";
 export type ThemeMode = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "fiches_bac_theme";
-const THEME_EVENT = "fiches-theme-change";
 
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="dark"){document.documentElement.classList.add("dark");}else if(t==="light"){document.documentElement.classList.remove("dark");}}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{localStorage.removeItem(${JSON.stringify(THEME_STORAGE_KEY)});}catch(e){}try{var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",Boolean(dark));}catch(e){}})();`;
 
-export function readStoredTheme(): ThemeMode {
-  if (typeof window === "undefined") return "light";
-  try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
-  } catch {
-    return "light";
-  }
+export function readSystemTheme(): ThemeMode {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function applyTheme(mode: ThemeMode) {
+export function applySystemTheme(mode: ThemeMode) {
   if (typeof document !== "undefined") {
     document.documentElement.classList.toggle("dark", mode === "dark");
   }
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, mode);
-    } catch {
-      // Ignore private-mode storage failures
-    }
-    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: mode }));
-  }
 }
 
-export function useTheme() {
+export function useSystemThemeSync() {
   const [theme, setTheme] = useState<ThemeMode>("light");
 
   useEffect(() => {
-    const current = readStoredTheme();
-    setTheme(current);
-    document.documentElement.classList.toggle("dark", current === "dark");
+    const sync = () => {
+      const mode = readSystemTheme();
+      applySystemTheme(mode);
+      setTheme(mode);
+    };
+    sync();
 
-    const onChange = (event: Event) => {
-      const next = (event as CustomEvent<ThemeMode>).detail ?? readStoredTheme();
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const listener = (event: MediaQueryListEvent) => {
+      const next: ThemeMode = event.matches ? "dark" : "light";
+      applySystemTheme(next);
       setTheme(next);
     };
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === THEME_STORAGE_KEY) {
-        const next = readStoredTheme();
-        document.documentElement.classList.toggle("dark", next === "dark");
-        setTheme(next);
-      }
-    };
-    window.addEventListener(THEME_EVENT, onChange);
-    window.addEventListener("storage", onStorage);
-    return () => {
-      window.removeEventListener(THEME_EVENT, onChange);
-      window.removeEventListener("storage", onStorage);
-    };
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
   }, []);
 
-  const toggleTheme = () => {
-    const next: ThemeMode = theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-    setTheme(next);
-  };
-
-  return { theme, setTheme: applyTheme, toggleTheme };
+  return theme;
 }

@@ -1,44 +1,75 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type StudyStatus = "none" | "todo" | "learning" | "mastered";
+export type StudyStatus = "none" | "exam" | "todo" | "learning" | "mastered";
 
 export const PROGRESS_STORAGE_KEY = "fiches_bac_progress_v1";
 const PROGRESS_EVENT = "fiches-progress-change";
 
-const ORDER: StudyStatus[] = ["none", "todo", "learning", "mastered"];
+const ORDER: StudyStatus[] = ["none", "exam", "todo", "learning", "mastered"];
+
+let memoryFallback: Record<string, StudyStatus> = {};
 
 export function nextStudyStatus(current: StudyStatus): StudyStatus {
   const idx = ORDER.indexOf(current);
   return ORDER[(idx + 1) % ORDER.length] ?? "none";
 }
 
+export function isPriorityStudyStatus(status: StudyStatus): status is "exam" | "todo" | "learning" {
+  return status === "exam" || status === "todo" || status === "learning";
+}
+
+export function studyStatusPriority(status: StudyStatus): number {
+  switch (status) {
+    case "exam":
+      return 0;
+    case "todo":
+      return 1;
+    case "learning":
+      return 2;
+    case "none":
+      return 3;
+    case "mastered":
+      return 4;
+  }
+}
+
 export function readProgressMap(): Record<string, StudyStatus> {
-  if (typeof window === "undefined") return {};
+  if (typeof window === "undefined") return { ...memoryFallback };
   try {
-    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-    if (!raw) return {};
+    const storage = window.localStorage;
+    if (!storage || typeof storage.getItem !== "function") return { ...memoryFallback };
+    const raw = storage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw) return { ...memoryFallback };
     const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ...memoryFallback };
     const result: Record<string, StudyStatus> = {};
     for (const [key, value] of Object.entries(parsed)) {
-      if (value === "todo" || value === "learning" || value === "mastered") {
+      if (value === "exam" || value === "todo" || value === "learning" || value === "mastered") {
         result[key] = value;
       }
     }
+    memoryFallback = result;
     return result;
   } catch {
-    return {};
+    return { ...memoryFallback };
   }
 }
 
 function writeProgressMap(map: Record<string, StudyStatus>) {
+  memoryFallback = { ...map };
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
+    if (window.localStorage && typeof window.localStorage.setItem === "function") {
+      window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
+    }
   } catch {
     // Ignore storage quota / private mode failures
   }
-  window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: map }));
+  window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: memoryFallback }));
+}
+
+export function subjectProgressKey(subjectId: string) {
+  return `subject:${subjectId}`;
 }
 
 export function chapterProgressKey(chapterId: string) {
@@ -50,21 +81,24 @@ export function sheetProgressKey(sheetId: string) {
 }
 
 export function summarizeProgress(map: Record<string, StudyStatus>, keys: string[]) {
+  let exam = 0;
   let mastered = 0;
   let learning = 0;
   let todo = 0;
   for (const key of keys) {
     const status = map[key] ?? "none";
-    if (status === "mastered") mastered++;
+    if (status === "exam") exam++;
+    else if (status === "mastered") mastered++;
     else if (status === "learning") learning++;
     else if (status === "todo") todo++;
   }
   return {
     total: keys.length,
+    exam,
     mastered,
     learning,
     todo,
-    tracked: mastered + learning + todo,
+    tracked: exam + mastered + learning + todo,
   };
 }
 

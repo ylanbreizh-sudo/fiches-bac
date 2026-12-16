@@ -21,6 +21,7 @@ import { PdfPages } from "@/components/PdfPages";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { ClassPasswordDialog } from "@/components/ClassPasswordDialog";
 import { ProgressBadge } from "@/components/ProgressBadge";
+import { downloadName } from "@/lib/file-download";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +31,6 @@ import { CLASS_META_QUERY_KEY, useClassMeta } from "@/lib/use-class-meta";
 import {
   assignSheetGroupFn,
   finalizeClassUploadFn,
-  getProtectedDownloadUrlFn,
   prepareClassUploadFn,
 } from "@/lib/class.functions";
 import {
@@ -40,7 +40,6 @@ import {
   isImageSheet,
   isPdfSheet,
   normalizeUploadedFileType,
-  type PasswordScope,
 } from "@/lib/class-schema";
 
 const BUCKET = "fiches";
@@ -76,7 +75,7 @@ export function SheetList({
   const resolvedSubjectId = subjectId ?? (kind === "subject" ? parentId : undefined);
 
   const { meta } = useClassMeta();
-  const { uploadToken, downloadToken, hasUploadAccess, hasDownloadAccess, clearToken } = useClassAccess();
+  const { uploadToken, hasUploadAccess, clearToken } = useClassAccess();
 
   const [title, setTitle] = useState("");
   const [uploadGroupId, setUploadGroupId] = useState(defaultGroupId);
@@ -85,12 +84,7 @@ export function SheetList({
   const [loadingPreviewId, setLoadingPreviewId] = useState<string | null>(null);
   const [loadedUrls, setLoadedUrls] = useState<Record<string, string>>({});
   const [replacing, setReplacing] = useState<{ id: string; file_path: string } | null>(null);
-
-  const [passwordDialog, setPasswordDialog] = useState<{
-    open: boolean;
-    scope: PasswordScope;
-    pendingDownloadSheet?: SheetRow;
-  }>({ open: false, scope: "download" });
+  const [askUploadPassword, setAskUploadPassword] = useState(false);
 
   const addInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
@@ -153,30 +147,26 @@ export function SheetList({
     });
   }
 
-  async function triggerDownload(sheet: SheetRow, overrideToken?: string) {
+  async function triggerDownload(sheet: SheetRow) {
     setDownloadingId(sheet.id);
     try {
-      const { url } = await getProtectedDownloadUrlFn({
-        data: {
-          sheetId: sheet.id,
-          kind,
-          downloadToken: overrideToken ?? downloadToken ?? undefined,
-        },
-      });
+      const { data, error } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrl(sheet.file_path, 300, {
+          download: downloadName(sheet.title, sheet.file_path),
+        });
+      if (error || !data?.signedUrl) {
+        toast.error("Téléchargement momentanément indisponible.");
+        return;
+      }
       const anchor = document.createElement("a");
-      anchor.href = url;
+      anchor.href = data.signedUrl;
       anchor.rel = "noopener noreferrer";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Téléchargement impossible.";
-      if (message.includes("MOT_DE_PASSE_REQUIS")) {
-        if (!overrideToken && downloadToken) clearToken("download");
-        setPasswordDialog({ open: true, scope: "download", pendingDownloadSheet: sheet });
-      } else {
-        toast.error(message);
-      }
+    } catch {
+      toast.error("Téléchargement impossible.");
     } finally {
       setDownloadingId(null);
     }
@@ -234,7 +224,6 @@ export function SheetList({
         return;
       }
 
-      // Class 1B password-protected upload flow
       const prepared = await prepareClassUploadFn({
         data: {
           kind,
@@ -270,7 +259,7 @@ export function SheetList({
       const message = err instanceof Error ? err.message : "Envoi impossible";
       if (message.includes("MOT_DE_PASSE_REQUIS")) {
         clearToken("upload");
-        setPasswordDialog({ open: true, scope: "upload" });
+        setAskUploadPassword(true);
       } else {
         toast.error(message);
       }
@@ -355,7 +344,7 @@ export function SheetList({
         </p>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-5 sm:space-y-6">
         {visibleSheets.map((s) => {
           const isPdf = isPdfSheet(s.file_type, s.file_path);
           const isImage = isImageSheet(s.file_type, s.file_path);
@@ -367,98 +356,108 @@ export function SheetList({
           const assignedGroupName = assignedGroupId ? groupNameById.get(assignedGroupId) : undefined;
 
           return (
-            <article key={s.id} className="overflow-hidden rounded-lg border bg-card shadow-sm">
-              <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
-                {isAudio ? (
-                  <Headphones className="size-5 shrink-0 text-primary" />
-                ) : isImage ? (
-                  <ImageIcon className="size-5 shrink-0 text-primary" />
-                ) : (
-                  <FileText className="size-5 shrink-0 text-primary" />
-                )}
+            <article
+              key={s.id}
+              className="overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm dark:bg-zinc-950 dark:text-white"
+            >
+              <div className="flex flex-col gap-3 border-b px-3.5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:px-4">
+                <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
+                  {isAudio ? (
+                    <Headphones className="mt-0.5 size-5 shrink-0 text-primary sm:mt-0" />
+                  ) : isImage ? (
+                    <ImageIcon className="mt-0.5 size-5 shrink-0 text-primary sm:mt-0" />
+                  ) : (
+                    <FileText className="mt-0.5 size-5 shrink-0 text-primary sm:mt-0" />
+                  )}
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="min-w-0 break-words text-lg font-medium">{s.title}</h2>
-                    {assignedGroupName && (
-                      <span className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                        <Users className="size-3" />
-                        {assignedGroupName}
-                      </span>
-                    )}
-                    {isAudio && (
-                      <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                        MP3
-                      </span>
-                    )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="min-w-0 break-words text-base font-medium leading-snug text-foreground dark:text-white sm:text-lg">
+                        {s.title}
+                      </h2>
+                      {assignedGroupName && (
+                        <span className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground dark:bg-zinc-900 dark:text-zinc-100">
+                          <Users className="size-3" />
+                          {assignedGroupName}
+                        </span>
+                      )}
+                      {isAudio && (
+                        <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                          MP3
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <ProgressBadge itemKey={sheetProgressKey(s.id)} compact />
+                <div className="flex flex-wrap items-center gap-2">
+                  <ProgressBadge itemKey={sheetProgressKey(s.id)} compact />
 
-                <Button
-                  size="sm"
-                  disabled={downloadingId === s.id}
-                  onClick={() => triggerDownload(s)}
-                >
-                  {isAdmin || hasDownloadAccess ? <Download /> : <Lock />}
-                  {downloadingId === s.id ? "Préparation…" : "Télécharger"}
-                </Button>
-
-                {(isPdf || isImage) && (
-                  <Button asChild size="sm" variant="outline">
-                    <Link to="/entrainement/$sheetId" params={{ sheetId: s.id }} search={{ kind, mode: "qcm" }}>
-                      <Brain /> M’entraîner
-                    </Link>
+                  <Button
+                    size="sm"
+                    disabled={downloadingId === s.id}
+                    onClick={() => void triggerDownload(s)}
+                    className="flex-1 sm:flex-none"
+                  >
+                    <Download />
+                    {downloadingId === s.id ? "Préparation…" : "Télécharger"}
                   </Button>
-                )}
 
-                {isAdmin && (
-                  <>
-                    {subjectGroups.length > 0 && (
-                      <select
-                        aria-label={`Groupe de ${s.title}`}
-                        value={assignedGroupId}
-                        onChange={(e) => changeSheetGroup(s.id, e.target.value)}
-                        className="h-8 rounded-md border bg-background px-2 text-xs text-foreground"
+                  {(isPdf || isImage) && (
+                    <Button asChild size="sm" variant="outline" className="flex-1 sm:flex-none">
+                      <Link to="/entrainement/$sheetId" params={{ sheetId: s.id }} search={{ kind, mode: "qcm" }}>
+                        <Brain /> M’entraîner
+                      </Link>
+                    </Button>
+                  )}
+
+                  {isAdmin && (
+                    <>
+                      {subjectGroups.length > 0 && (
+                        <select
+                          aria-label={`Groupe de ${s.title}`}
+                          value={assignedGroupId}
+                          onChange={(e) => void changeSheetGroup(s.id, e.target.value)}
+                          className="h-8 rounded-md border bg-background px-2 text-xs text-foreground"
+                        >
+                          <option value="">Sans groupe</option>
+                          {subjectGroups.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <Button size="sm" variant="ghost" onClick={() => void renameSheet(s.id, s.title)}>
+                        Renommer
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => {
+                          setReplacing(s);
+                          replaceInput.current?.click();
+                        }}
                       >
-                        <option value="">Sans groupe</option>
-                        {subjectGroups.map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.name}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    <Button size="sm" variant="ghost" onClick={() => renameSheet(s.id, s.title)}>
-                      Renommer
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => {
-                        setReplacing(s);
-                        replaceInput.current?.click();
-                      }}
-                    >
-                      <RefreshCw /> Changer
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Supprimer"
-                      onClick={() => deleteSheet(s.id, s.file_path)}
-                    >
-                      <Trash2 className="text-destructive" />
-                    </Button>
-                  </>
-                )}
+                        <RefreshCw /> Changer
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label="Supprimer"
+                        onClick={() => void deleteSheet(s.id, s.file_path)}
+                      >
+                        <Trash2 className="text-destructive" />
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
 
               {canPreview && !loadedUrl && (
-                <div className="flex flex-col items-center justify-center gap-3 bg-secondary/20 px-4 py-7 text-center">
-                  <div className="flex size-11 items-center justify-center rounded-full border bg-card text-primary shadow-xs">
+                <div className="flex flex-col items-center justify-center gap-3 bg-secondary/20 px-4 py-6 text-center dark:bg-zinc-900/90 sm:py-7">
+                  <div className="flex size-11 items-center justify-center rounded-full border bg-card text-primary shadow-xs dark:bg-zinc-950">
                     {isAudio ? (
                       <Headphones className="size-5" />
                     ) : isImage ? (
@@ -468,10 +467,10 @@ export function SheetList({
                     )}
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="text-sm font-medium text-foreground dark:text-white">
                       {isAudio ? "Fichier audio MP3 prêt à écouter" : isImage ? "Image prête à afficher" : "Fiche PDF prête à afficher"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground dark:text-zinc-300">
                       Clique sur le bouton ci-dessous pour charger le contenu.
                     </p>
                   </div>
@@ -480,8 +479,8 @@ export function SheetList({
                     variant="secondary"
                     size="sm"
                     disabled={isLoadingPreview}
-                    onClick={() => loadPreview(s)}
-                    className="gap-2 border shadow-xs"
+                    onClick={() => void loadPreview(s)}
+                    className="w-full max-w-xs gap-2 border shadow-xs dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 sm:w-auto"
                   >
                     <Eye className="size-4" />
                     {isLoadingPreview ? "Chargement…" : isAudio ? "Charger l’audio" : "Charger la fiche"}
@@ -490,13 +489,13 @@ export function SheetList({
               )}
 
               {canPreview && loadedUrl && (
-                <div>
-                  <div className="flex items-center justify-end border-b bg-secondary/30 px-4 py-1.5">
+                <div className="dark:bg-zinc-950">
+                  <div className="flex items-center justify-end border-b bg-secondary/30 px-4 py-1.5 dark:bg-zinc-900">
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-7 gap-1.5 text-xs text-muted-foreground"
+                      className="h-8 gap-1.5 text-xs text-muted-foreground dark:text-zinc-200 sm:h-7"
                       onClick={() => hidePreview(s.id)}
                     >
                       <EyeOff className="size-3.5" />
@@ -517,11 +516,11 @@ export function SheetList({
         })}
       </div>
 
-      <div className="mt-8 rounded-lg border border-dashed bg-card p-4">
+      <div className="mt-8 rounded-lg border border-dashed bg-card p-4 text-card-foreground dark:bg-zinc-950 dark:text-white">
         {canUpload ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground dark:text-zinc-300">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground dark:text-white">
                 <Unlock className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 {isAdmin ? "Dépôt de fiche (Mode admin)" : "Dépôt de fiche débloqué (Classe 1B)"}
               </span>
@@ -551,7 +550,7 @@ export function SheetList({
                   aria-label="Groupe (optionnel)"
                   value={uploadGroupId}
                   onChange={(e) => setUploadGroupId(e.target.value)}
-                  className="h-9 rounded-md border bg-background px-3 text-sm text-foreground sm:w-48"
+                  className="h-9 w-full rounded-md border bg-background px-3 text-sm text-foreground sm:w-48"
                 >
                   <option value="">Sans groupe (toute la 1B)</option>
                   {subjectGroups.map((g) => (
@@ -561,7 +560,7 @@ export function SheetList({
                   ))}
                 </select>
               )}
-              <Button disabled={busy} onClick={() => addInput.current?.click()}>
+              <Button disabled={busy} onClick={() => addInput.current?.click()} className="w-full sm:w-auto">
                 <Upload /> {busy ? "Envoi…" : "Uploader une fiche"}
               </Button>
               <input
@@ -576,15 +575,15 @@ export function SheetList({
                 }}
               />
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground dark:text-zinc-300">
               Formats acceptés : PDF, images (PNG/JPG), audio MP3, Word et PowerPoint.
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-medium text-foreground">Déposer une fiche (Classe 1B)</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm font-medium text-foreground dark:text-white">Déposer une fiche (Classe 1B)</p>
+              <p className="text-xs text-muted-foreground dark:text-zinc-300">
                 Entre le mot de passe de dépôt de la 1B pour ajouter un PDF, une image ou un audio MP3.
               </p>
             </div>
@@ -592,7 +591,8 @@ export function SheetList({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setPasswordDialog({ open: true, scope: "upload" })}
+              onClick={() => setAskUploadPassword(true)}
+              className="w-full sm:w-auto"
             >
               <Lock /> Déposer une fiche
             </Button>
@@ -613,14 +613,10 @@ export function SheetList({
       />
 
       <ClassPasswordDialog
-        open={passwordDialog.open}
-        scope={passwordDialog.scope}
-        onOpenChange={(open) => setPasswordDialog((prev) => ({ ...prev, open }))}
-        onUnlocked={(token) => {
-          if (passwordDialog.scope === "download" && passwordDialog.pendingDownloadSheet) {
-            void triggerDownload(passwordDialog.pendingDownloadSheet, token);
-          }
-        }}
+        open={askUploadPassword}
+        scope="upload"
+        onOpenChange={setAskUploadPassword}
+        onUnlocked={() => {}}
       />
     </>
   );

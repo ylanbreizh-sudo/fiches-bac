@@ -14,14 +14,14 @@ export function AudioPlayer({ url, title }: { url: string; title: string }) {
   }, [speed, url]);
 
   return (
-    <div className="space-y-3 border-t bg-secondary/30 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <Headphones className="size-4 text-primary" />
-          <span>Lecture audio — {title}</span>
+    <div className="space-y-3 border-t bg-secondary/30 p-3.5 dark:bg-zinc-900 sm:p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground dark:text-white">
+          <Headphones className="size-4 shrink-0 text-primary" />
+          <span className="break-words">Lecture audio — {title}</span>
         </div>
-        <div className="flex items-center gap-1" role="group" aria-label="Vitesse de lecture audio">
-          <Gauge className="mr-1 size-3.5 text-muted-foreground" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Vitesse de lecture audio">
+          <Gauge className="mr-0.5 size-3.5 text-muted-foreground dark:text-zinc-300" aria-hidden="true" />
           {SPEEDS.map((rate) => {
             const active = speed === rate;
             return (
@@ -30,10 +30,10 @@ export function AudioPlayer({ url, title }: { url: string; title: string }) {
                 type="button"
                 onClick={() => setSpeed(rate)}
                 aria-pressed={active}
-                className={`rounded-md border px-2 py-0.5 text-xs font-medium transition ${
+                className={`min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium transition sm:min-h-0 sm:px-2 sm:py-0.5 ${
                   active
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    : "border-border bg-card text-foreground hover:bg-secondary dark:bg-zinc-950 dark:text-zinc-100"
                 }`}
               >
                 ×{rate}

@@ -100,16 +100,17 @@ describe("MP3 file support and personal study progress", () => {
     expect(isAllowedUploadFile("malware.exe", "application/octet-stream")).toBe(false);
   });
 
-  it("cycles personal study statuses and summarizes progress", () => {
-    expect(nextStudyStatus("none")).toBe("todo");
+  it("cycles personal study statuses including alerte evaluation and summarizes progress", () => {
+    expect(nextStudyStatus("none")).toBe("exam");
+    expect(nextStudyStatus("exam")).toBe("todo");
     expect(nextStudyStatus("todo")).toBe("learning");
     expect(nextStudyStatus("learning")).toBe("mastered");
     expect(nextStudyStatus("mastered")).toBe("none");
 
     const summary = summarizeProgress(
-      { "chapter:1": "mastered", "chapter:2": "learning", "chapter:3": "todo" },
-      ["chapter:1", "chapter:2", "chapter:3", "chapter:4"],
+      { "chapter:1": "mastered", "chapter:2": "learning", "chapter:3": "todo", "chapter:4": "exam" },
+      ["chapter:1", "chapter:2", "chapter:3", "chapter:4", "chapter:5"],
     );
-    expect(summary).toEqual({ total: 4, mastered: 1, learning: 1, todo: 1, tracked: 3 });
+    expect(summary).toEqual({ total: 5, exam: 1, mastered: 1, learning: 1, todo: 1, tracked: 4 });
   });
 });

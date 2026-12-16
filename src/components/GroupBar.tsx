@@ -79,9 +79,9 @@ export function GroupBar({
   }
 
   return (
-    <div className="mb-6 space-y-3 rounded-lg border bg-card/70 p-3.5">
+    <div className="mb-6 space-y-3 rounded-lg border bg-card/85 p-3.5 text-card-foreground dark:bg-zinc-950 dark:text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground dark:text-white">
           <Users className="size-4 text-primary" />
           <span>Groupes (optionnel)</span>
         </div>
@@ -91,6 +91,7 @@ export function GroupBar({
             type="button"
             size="sm"
             variant="outline"
+            className="w-full sm:w-auto"
             onClick={() => {
               if (canCreate) setCreating(true);
               else setAskPassword(true);
@@ -112,7 +113,7 @@ export function GroupBar({
             required
           />
           <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={busy || !name.trim()}>
+            <Button type="submit" size="sm" disabled={busy || !name.trim()} className="flex-1 sm:flex-none">
               {busy ? "Création…" : "Créer"}
             </Button>
             <Button
