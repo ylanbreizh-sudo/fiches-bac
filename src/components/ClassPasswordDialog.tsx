@@ -70,7 +70,7 @@ export function ClassPasswordDialog({
             Mot de passe classe 1B
           </DialogTitle>
           <DialogDescription>
-            Entre le mot de passe de la classe 1B pour suggérer une fiche (qui sera validée par l’administrateur) ou créer un groupe.
+            Entre le mot de passe de la classe 1B pour suggérer une fiche (elle sera validée par l’administrateur avant publication).
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">

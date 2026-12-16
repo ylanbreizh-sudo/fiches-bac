@@ -5,8 +5,6 @@ import { toast } from "sonner";
 import type { GroupItem } from "@/lib/class-schema";
 import { createSubjectGroupFn, deleteSubjectGroupFn } from "@/lib/class.functions";
 import { CLASS_META_QUERY_KEY } from "@/lib/use-class-meta";
-import { useClassAccess } from "@/lib/class-access";
-import { ClassPasswordDialog } from "@/components/ClassPasswordDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -24,15 +22,15 @@ export function GroupBar({
   isAdmin: boolean;
 }) {
   const qc = useQueryClient();
-  const { uploadToken, hasUploadAccess, clearToken } = useClassAccess();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [askPassword, setAskPassword] = useState(false);
 
-  const canCreate = isAdmin || hasUploadAccess;
+  if (!isAdmin && groups.length === 0) {
+    return null;
+  }
 
-  async function submitCreate(event: React.FormEvent, overrideToken?: string) {
+  async function submitCreate(event: React.FormEvent) {
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed || busy) return;
@@ -42,7 +40,6 @@ export function GroupBar({
         data: {
           subjectId,
           name: trimmed,
-          uploadToken: overrideToken ?? uploadToken ?? undefined,
         },
       });
       qc.setQueryData(CLASS_META_QUERY_KEY, result.meta);
@@ -50,13 +47,7 @@ export function GroupBar({
       setCreating(false);
       toast.success(`Groupe « ${result.group.name} » créé`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Création impossible";
-      if (message.includes("MOT_DE_PASSE_REQUIS")) {
-        clearToken("upload");
-        setAskPassword(true);
-      } else {
-        toast.error(message);
-      }
+      toast.error(err instanceof Error ? err.message : "Création impossible");
     } finally {
       setBusy(false);
     }
@@ -83,26 +74,23 @@ export function GroupBar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground dark:text-white">
           <Users className="size-4 text-primary" />
-          <span>Groupes (optionnel)</span>
+          <span>Groupes{isAdmin ? " (optionnel)" : ""}</span>
         </div>
 
-        {!creating && (
+        {isAdmin && !creating && (
           <Button
             type="button"
             size="sm"
             variant="outline"
             className="w-full sm:w-auto"
-            onClick={() => {
-              if (canCreate) setCreating(true);
-              else setAskPassword(true);
-            }}
+            onClick={() => setCreating(true)}
           >
             <Plus className="size-4" /> Créer un groupe
           </Button>
         )}
       </div>
 
-      {creating && (
+      {isAdmin && creating && (
         <form onSubmit={(e) => void submitCreate(e)} className="flex flex-col gap-2 sm:flex-row">
           <Input
             placeholder="Nom du groupe (ex : Groupe Maths 1, Spé A…)"
@@ -193,19 +181,12 @@ export function GroupBar({
           })}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">
-          Aucun groupe créé pour cette matière. Clique sur « Créer un groupe » si tu veux classer les chapitres ou fiches par groupe (ex : Groupe Maths 1).
-        </p>
+        isAdmin && (
+          <p className="text-xs text-muted-foreground dark:text-zinc-300">
+            Aucun groupe créé pour cette matière. Clique sur « Créer un groupe » si tu veux classer les chapitres ou fiches par groupe (ex : Groupe Maths 1).
+          </p>
+        )
       )}
-
-      <ClassPasswordDialog
-        open={askPassword}
-        scope="upload"
-        onOpenChange={setAskPassword}
-        onUnlocked={() => {
-          setCreating(true);
-        }}
-      />
     </div>
   );
 }

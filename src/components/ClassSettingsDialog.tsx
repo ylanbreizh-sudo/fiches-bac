@@ -59,7 +59,7 @@ export function ClassSettingsDialog() {
         <DialogHeader>
           <DialogTitle>Mot de passe classe 1B</DialogTitle>
           <DialogDescription>
-            Définis le mot de passe permettant à la classe 1B de suggérer des fiches (en attente de ta validation dans Messages) et créer des groupes. Le téléchargement reste libre.
+            Définis le mot de passe permettant à la classe 1B de suggérer des fiches (en attente de ta validation dans Messages). Le téléchargement reste libre.
           </DialogDescription>
         </DialogHeader>
         <div className="rounded-md border bg-secondary/40 p-3 text-xs">

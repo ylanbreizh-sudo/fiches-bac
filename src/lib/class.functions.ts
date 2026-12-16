@@ -382,7 +382,6 @@ export const createSubjectGroupFn = createServerFn({ method: "POST" })
     z.object({
       subjectId: z.string().uuid(),
       name: z.string().trim().min(1, "Entre un nom de groupe.").max(60, "60 caractères maximum."),
-      uploadToken: z.string().optional(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -391,12 +390,11 @@ export const createSubjectGroupFn = createServerFn({ method: "POST" })
       loadClassConfig,
       saveClassConfig,
       toPublicClassMeta,
-      verifyScopeToken,
     } = await import("@/lib/class-config.server");
-    const [admin, config] = await Promise.all([isRequestAdmin(), loadClassConfig()]);
-    if (!admin && !verifyScopeToken(config, "upload", data.uploadToken)) {
-      throw new Error("MOT_DE_PASSE_REQUIS");
+    if (!(await isRequestAdmin())) {
+      throw new Error("Action réservée à l’administrateur.");
     }
+    const config = await loadClassConfig();
     const existing = config.groupsBySubject[data.subjectId] ?? [];
     if (existing.some((g) => g.name.toLowerCase() === data.name.toLowerCase())) {
       throw new Error("Ce groupe existe déjà pour cette matière.");
