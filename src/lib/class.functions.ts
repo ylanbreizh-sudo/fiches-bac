@@ -147,7 +147,7 @@ export const prepareClassUploadFn = createServerFn({ method: "POST" })
     }
     const contentType = normalizeUploadedFileType(data.fileName, data.fileType);
     const safeName = data.fileName.replace(/[^\w.-]/g, "_");
-    const path = `${data.kind}/${data.parentId}/${crypto.randomUUID()}-${safeName}`;
+    const path = `_pending/${data.kind}/${data.parentId}/${crypto.randomUUID()}-${safeName}`;
     const { data: signed, error: signError } = await supabaseAdmin.storage
       .from(BUCKET)
       .createSignedUploadUrl(path);
@@ -176,6 +176,7 @@ export const finalizeClassUploadFn = createServerFn({ method: "POST" })
       path: z.string().min(1),
       contentType: z.string().min(1).max(120),
       groupId: z.string().nullable().optional(),
+      authorNote: z.string().max(160).optional(),
       uploadProof: z.string().min(1),
       uploadToken: z.string().optional(),
     }).parse(input),
@@ -185,6 +186,7 @@ export const finalizeClassUploadFn = createServerFn({ method: "POST" })
       isRequestAdmin,
       loadClassConfig,
       saveClassConfig,
+      toPublicClassMeta,
       verifyScopeToken,
       verifyUploadProof,
     } = await import("@/lib/class-config.server");
@@ -215,45 +217,164 @@ export const finalizeClassUploadFn = createServerFn({ method: "POST" })
       subjectId = chapter.subject_id;
     }
 
-    const insertResult = data.kind === "subject"
-      ? await supabaseAdmin
-          .from("subject_sheets")
-          .insert({
-            subject_id: data.parentId,
-            title: data.title.trim(),
-            file_path: data.path,
-            file_type: data.contentType,
-          })
-          .select("id")
-          .single()
-      : await supabaseAdmin
-          .from("sheets")
-          .insert({
-            chapter_id: data.parentId,
-            title: data.title.trim(),
-            file_path: data.path,
-            file_type: data.contentType,
-          })
-          .select("id")
-          .single();
-
-    if (insertResult.error || !insertResult.data) {
-      await supabaseAdmin.storage.from(BUCKET).remove([data.path]);
-      throw new Error("Enregistrement de la fiche impossible.");
-    }
-
     const validGroup =
       data.groupId &&
       (config.groupsBySubject[subjectId] ?? []).some((group) => group.id === data.groupId)
         ? data.groupId
         : null;
 
-    if (validGroup) {
-      config.sheetGroups[insertResult.data.id] = validGroup;
-      await saveClassConfig(config);
+    const suggestion = {
+      id: crypto.randomUUID(),
+      kind: data.kind,
+      parentId: data.parentId,
+      subjectId,
+      title: data.title.trim(),
+      filePath: data.path,
+      fileType: data.contentType,
+      groupId: validGroup,
+      authorNote: (data.authorNote ?? "").trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    config.pendingSuggestions = [suggestion, ...config.pendingSuggestions];
+    await saveClassConfig(config);
+
+    return { id: suggestion.id, pending: true, meta: toPublicClassMeta(config) };
+  });
+
+export const listPendingSuggestionsFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { isRequestAdmin, loadClassConfig } = await import("@/lib/class-config.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (!(await isRequestAdmin())) {
+    throw new Error("Action réservée à l’administrateur.");
+  }
+  const config = await loadClassConfig();
+  if (config.pendingSuggestions.length === 0) return [];
+
+  const [subjectsRes, chaptersRes] = await Promise.all([
+    supabaseAdmin.from("subjects").select("id,name"),
+    supabaseAdmin.from("chapters").select("id,name,subject_id"),
+  ]);
+  const subjectNameById = new Map((subjectsRes.data ?? []).map((s) => [s.id, s.name]));
+  const chapterNameById = new Map((chaptersRes.data ?? []).map((c) => [c.id, c.name]));
+
+  const items = await Promise.all(
+    config.pendingSuggestions.map(async (item) => {
+      const bucket = supabaseAdmin.storage.from(BUCKET);
+      const [previewRes, downloadRes] = await Promise.all([
+        bucket.createSignedUrl(item.filePath, 3600),
+        bucket.createSignedUrl(item.filePath, 3600, {
+          download: downloadName(item.title, item.filePath),
+        }),
+      ]);
+      const groupName = item.groupId
+        ? (config.groupsBySubject[item.subjectId] ?? []).find((g) => g.id === item.groupId)?.name ?? null
+        : null;
+      return {
+        ...item,
+        subjectName: subjectNameById.get(item.subjectId) ?? "Matière",
+        chapterName: item.kind === "chapter" ? (chapterNameById.get(item.parentId) ?? "Chapitre") : null,
+        groupName,
+        previewUrl: previewRes.data?.signedUrl ?? null,
+        downloadUrl: downloadRes.data?.signedUrl ?? null,
+      };
+    }),
+  );
+
+  return items;
+});
+
+export const approveSuggestionFn = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({
+      suggestionId: z.string().min(1),
+    }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const {
+      isRequestAdmin,
+      loadClassConfig,
+      saveClassConfig,
+      toPublicClassMeta,
+    } = await import("@/lib/class-config.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!(await isRequestAdmin())) {
+      throw new Error("Action réservée à l’administrateur.");
+    }
+    const config = await loadClassConfig();
+    const suggestion = config.pendingSuggestions.find((s) => s.id === data.suggestionId);
+    if (!suggestion) {
+      throw new Error("Cette suggestion n’existe plus.");
     }
 
-    return { id: insertResult.data.id, groupId: validGroup };
+    const insertResult =
+      suggestion.kind === "subject"
+        ? await supabaseAdmin
+            .from("subject_sheets")
+            .insert({
+              subject_id: suggestion.parentId,
+              title: suggestion.title,
+              file_path: suggestion.filePath,
+              file_type: suggestion.fileType,
+            })
+            .select("id")
+            .single()
+        : await supabaseAdmin
+            .from("sheets")
+            .insert({
+              chapter_id: suggestion.parentId,
+              title: suggestion.title,
+              file_path: suggestion.filePath,
+              file_type: suggestion.fileType,
+            })
+            .select("id")
+            .single();
+
+    if (insertResult.error || !insertResult.data) {
+      throw new Error("Impossible de publier cette fiche.");
+    }
+
+    if (
+      suggestion.groupId &&
+      (config.groupsBySubject[suggestion.subjectId] ?? []).some((g) => g.id === suggestion.groupId)
+    ) {
+      config.sheetGroups[insertResult.data.id] = suggestion.groupId;
+    }
+
+    config.pendingSuggestions = config.pendingSuggestions.filter((s) => s.id !== data.suggestionId);
+    await saveClassConfig(config);
+
+    return { sheetId: insertResult.data.id, meta: toPublicClassMeta(config) };
+  });
+
+export const rejectSuggestionFn = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({
+      suggestionId: z.string().min(1),
+    }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const {
+      isRequestAdmin,
+      loadClassConfig,
+      saveClassConfig,
+      toPublicClassMeta,
+    } = await import("@/lib/class-config.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!(await isRequestAdmin())) {
+      throw new Error("Action réservée à l’administrateur.");
+    }
+    const config = await loadClassConfig();
+    const suggestion = config.pendingSuggestions.find((s) => s.id === data.suggestionId);
+    if (!suggestion) {
+      throw new Error("Cette suggestion n’existe plus.");
+    }
+
+    await supabaseAdmin.storage.from(BUCKET).remove([suggestion.filePath]);
+    config.pendingSuggestions = config.pendingSuggestions.filter((s) => s.id !== data.suggestionId);
+    await saveClassConfig(config);
+
+    return { meta: toPublicClassMeta(config) };
   });
 
 export const createSubjectGroupFn = createServerFn({ method: "POST" })

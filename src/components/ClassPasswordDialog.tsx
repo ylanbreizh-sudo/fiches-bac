@@ -43,7 +43,7 @@ export function ClassPasswordDialog({
       setClassToken(scope, result.token, result.expiresInMs);
       setPassword("");
       onOpenChange(false);
-      toast.success(isUpload ? "Accès dépôt 1B débloqué" : "Téléchargement 1B débloqué");
+      toast.success(isUpload ? "Accès 1B débloqué" : "Accès débloqué");
       onUnlocked(result.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Mot de passe incorrect.");
@@ -67,12 +67,10 @@ export function ClassPasswordDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Lock className="size-4 text-primary" />
-            {isUpload ? "Mot de passe de dépôt — 1B" : "Mot de passe de téléchargement — 1B"}
+            Mot de passe classe 1B
           </DialogTitle>
           <DialogDescription>
-            {isUpload
-              ? "Entre le mot de passe de la classe 1B pour déposer des fiches (PDF, images, MP3…)."
-              : "Entre le mot de passe de la classe 1B pour télécharger les fiches."}
+            Entre le mot de passe de la classe 1B pour suggérer une fiche (qui sera validée par l’administrateur) ou créer un groupe.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">

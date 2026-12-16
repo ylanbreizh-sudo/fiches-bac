@@ -92,10 +92,11 @@ describe("SheetList lazy load, MP3 player, free download, upload password gate, 
     expect(screen.getByRole("button", { name: "×2" })).toBeInTheDocument();
   });
 
-  it("downloads directly without password while keeping upload password gate for non-admins", async () => {
+  it("downloads directly without password and replaces direct upload with Suggérer une fiche for non-admins", async () => {
     render(<SheetList kind="chapter" parentId="chap-1" subjectId="sub-1" isAdmin={false} />);
 
-    expect(screen.getByRole("button", { name: /Déposer une fiche/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Suggérer une fiche/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Uploader une fiche/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Télécharger/i }));
     await waitFor(() =>

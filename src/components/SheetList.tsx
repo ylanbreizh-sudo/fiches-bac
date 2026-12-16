@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Lock,
   RefreshCw,
+  Send,
   Trash2,
   Unlock,
   Upload,
@@ -78,6 +79,7 @@ export function SheetList({
   const { uploadToken, hasUploadAccess, clearToken } = useClassAccess();
 
   const [title, setTitle] = useState("");
+  const [authorNote, setAuthorNote] = useState("");
   const [uploadGroupId, setUploadGroupId] = useState(defaultGroupId);
   const [busy, setBusy] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -240,7 +242,7 @@ export function SheetList({
         toast.error("Envoi du fichier impossible.");
         return;
       }
-      await finalizeClassUploadFn({
+      const result = await finalizeClassUploadFn({
         data: {
           kind,
           parentId,
@@ -248,12 +250,15 @@ export function SheetList({
           path: prepared.path,
           contentType: prepared.contentType,
           groupId: uploadGroupId || null,
+          authorNote: authorNote.trim() || undefined,
           uploadProof: prepared.uploadProof,
           uploadToken: uploadToken ?? undefined,
         },
       });
-      toast.success("Fiche ajoutée pour la 1B !");
+      qc.setQueryData(CLASS_META_QUERY_KEY, result.meta);
+      toast.success("Suggestion envoyée ! Elle sera visible dès validation par l’administrateur.");
       setTitle("");
+      setAuthorNote("");
       refresh();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Envoi impossible";
@@ -325,8 +330,6 @@ export function SheetList({
       toast.error(err instanceof Error ? err.message : "Impossible de modifier le groupe");
     }
   }
-
-  const canUpload = isAdmin || hasUploadAccess;
 
   return (
     <>
@@ -517,25 +520,13 @@ export function SheetList({
       </div>
 
       <div className="mt-8 rounded-lg border border-dashed bg-card p-4 text-card-foreground dark:bg-zinc-950 dark:text-white">
-        {canUpload ? (
+        {isAdmin ? (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground dark:text-zinc-300">
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground dark:text-white">
                 <Unlock className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                {isAdmin ? "Dépôt de fiche (Mode admin)" : "Dépôt de fiche débloqué (Classe 1B)"}
+                Publication directe (Mode admin)
               </span>
-              {!isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearToken("upload");
-                    toast.info("Accès dépôt verrouillé");
-                  }}
-                  className="underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  Verrouiller
-                </button>
-              )}
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -579,12 +570,80 @@ export function SheetList({
               Formats acceptés : PDF, images (PNG/JPG), audio MP3, Word et PowerPoint.
             </p>
           </div>
+        ) : hasUploadAccess ? (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground dark:text-zinc-300">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground dark:text-white">
+                <Send className="size-3.5 text-primary" />
+                Suggérer une fiche (validée par l’admin avant publication)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  clearToken("upload");
+                  toast.info("Accès 1B verrouillé");
+                }}
+                className="underline-offset-2 hover:text-foreground hover:underline"
+              >
+                Verrouiller
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Input
+                placeholder="Titre de la fiche (optionnel)"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+              <Input
+                placeholder="Ton prénom ou remarque (optionnel)"
+                value={authorNote}
+                maxLength={160}
+                onChange={(e) => setAuthorNote(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {subjectGroups.length > 0 && (
+                <select
+                  aria-label="Groupe (optionnel)"
+                  value={uploadGroupId}
+                  onChange={(e) => setUploadGroupId(e.target.value)}
+                  className="h-9 w-full rounded-md border bg-background px-3 text-sm text-foreground sm:w-56"
+                >
+                  <option value="">Sans groupe (toute la 1B)</option>
+                  {subjectGroups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <Button disabled={busy} onClick={() => addInput.current?.click()} className="w-full sm:w-auto">
+                <Send /> {busy ? "Envoi de la suggestion…" : "Suggérer une fiche"}
+              </Button>
+              <input
+                ref={addInput}
+                type="file"
+                hidden
+                accept={FILE_INPUT_ACCEPT}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void addSheet(f);
+                  e.target.value = "";
+                }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground dark:text-zinc-300">
+              Formats acceptés : PDF, images (PNG/JPG), audio MP3, Word et PowerPoint. Ta fiche sera publiée après validation.
+            </p>
+          </div>
         ) : (
           <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-medium text-foreground dark:text-white">Déposer une fiche (Classe 1B)</p>
+              <p className="text-sm font-medium text-foreground dark:text-white">Suggérer une fiche (Classe 1B)</p>
               <p className="text-xs text-muted-foreground dark:text-zinc-300">
-                Entre le mot de passe de dépôt de la 1B pour ajouter un PDF, une image ou un audio MP3.
+                Propose un PDF, une image ou un audio MP3 : l’administrateur le validera avant mise en ligne.
               </p>
             </div>
             <Button
@@ -594,7 +653,7 @@ export function SheetList({
               onClick={() => setAskUploadPassword(true)}
               className="w-full sm:w-auto"
             >
-              <Lock /> Déposer une fiche
+              <Lock /> Suggérer une fiche
             </Button>
           </div>
         )}

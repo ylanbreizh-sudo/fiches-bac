@@ -13,6 +13,20 @@ export const groupItemSchema = z.object({
 });
 export type GroupItem = z.infer<typeof groupItemSchema>;
 
+export const pendingSuggestionSchema = z.object({
+  id: z.string().min(1),
+  kind: sheetKindSchema,
+  parentId: z.string().uuid(),
+  subjectId: z.string().uuid(),
+  title: z.string().min(1).max(160),
+  filePath: z.string().min(1),
+  fileType: z.string().min(1).max(120),
+  groupId: z.string().nullable().default(null),
+  authorNote: z.string().max(160).default(""),
+  createdAt: z.string(),
+});
+export type PendingSuggestion = z.infer<typeof pendingSuggestionSchema>;
+
 export const classConfigSchema = z.object({
   version: z.literal(1).default(1),
   uploadPasswordHash: z.string().nullable().default(null),
@@ -20,6 +34,7 @@ export const classConfigSchema = z.object({
   groupsBySubject: z.record(z.string(), z.array(groupItemSchema)).default({}),
   chapterGroups: z.record(z.string(), z.string()).default({}),
   sheetGroups: z.record(z.string(), z.string()).default({}),
+  pendingSuggestions: z.array(pendingSuggestionSchema).default([]),
 });
 export type ClassConfig = z.infer<typeof classConfigSchema>;
 
@@ -29,6 +44,7 @@ export const publicClassMetaSchema = z.object({
   groupsBySubject: z.record(z.string(), z.array(groupItemSchema)),
   chapterGroups: z.record(z.string(), z.string()),
   sheetGroups: z.record(z.string(), z.string()),
+  pendingCount: z.number().int().nonnegative().default(0),
 });
 export type PublicClassMeta = z.infer<typeof publicClassMetaSchema>;
 

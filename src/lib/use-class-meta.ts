@@ -10,6 +10,7 @@ const EMPTY_META: PublicClassMeta = {
   groupsBySubject: {},
   chapterGroups: {},
   sheetGroups: {},
+  pendingCount: 0,
 };
 
 function isPublicClassMeta(value: unknown): value is PublicClassMeta {

@@ -28,6 +28,7 @@ export function emptyClassConfig(): ClassConfig {
     groupsBySubject: {},
     chapterGroups: {},
     sheetGroups: {},
+    pendingSuggestions: [],
   };
 }
 
@@ -200,6 +201,7 @@ export function toPublicClassMeta(config: ClassConfig): PublicClassMeta {
     groupsBySubject: config.groupsBySubject,
     chapterGroups: config.chapterGroups,
     sheetGroups: config.sheetGroups,
+    pendingCount: config.pendingSuggestions.length,
   };
 }
 
